@@ -1,0 +1,365 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   FONTES — Poppins (texto) + Bricolage Grotesque (display, stand-in Ibrand)
+   --font-display e --font-text vêm do next/font via app/fonts.ts
+   ============================================================ */
+:root {
+  --maxw: 1240px;
+  --pad: clamp(20px, 4vw, 56px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply box-border;
+  }
+  html,
+  body {
+    @apply m-0 p-0;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-text antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    letter-spacing: -0.01em;
+    overscroll-behavior-y: none;
+  }
+  img,
+  svg,
+  video {
+    @apply block max-w-full;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  ::selection {
+    background: rgba(251, 146, 60, 0.35);
+    color: #fff;
+  }
+
+  /* Tipografia padrão — Ibrand já vem com kerning apertado, então
+     letter-spacing fica neutro/positivo pra dar respiro entre letras */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.08;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full;
+    max-width: var(--maxw);
+    padding-left: var(--pad);
+    padding-right: var(--pad);
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-ink-3 font-display;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply inline-block w-1.5 h-1.5 rounded-full bg-accent shadow-glow;
+  }
+
+  .gradient-text {
+    background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.72) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .accent-text {
+    background: linear-gradient(
+      90deg,
+      #fb923c 0%,
+      #ffb678 25%,
+      #f97316 50%,
+      #ffb678 75%,
+      #fb923c 100%
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: accentSlide 6s linear infinite;
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-all duration-300;
+    transition-timing-function: var(--ease-out);
+  }
+  .btn-primary {
+    @apply bg-white text-bg hover:shadow-[0_20px_40px_-12px_rgba(255,255,255,0.25)] hover:-translate-y-0.5;
+  }
+  .btn-accent {
+    background: linear-gradient(135deg, #fb923c, #ea580c);
+    @apply text-white;
+    box-shadow: 0 12px 36px -8px rgba(234, 88, 12, 0.55);
+  }
+  .btn-accent:hover {
+    @apply -translate-y-0.5;
+    box-shadow: 0 18px 48px -10px rgba(234, 88, 12, 0.7);
+  }
+  .btn-ghost {
+    @apply border border-line-strong text-ink hover:bg-surface-1;
+  }
+
+  .card {
+    @apply relative rounded-[var(--radius,20px)] border border-line bg-surface-1 backdrop-blur-sm overflow-hidden;
+  }
+  .card-hover {
+    @apply transition-all duration-500;
+    transition-timing-function: var(--ease-out);
+  }
+  .card-hover:hover {
+    @apply border-line-strong bg-surface-2 -translate-y-1;
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Split text masks */
+  .split-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .split-word {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .split-char {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+
+  /* SVG draw */
+  .draw-path {
+    stroke-dasharray: var(--pl, 1000);
+    stroke-dashoffset: var(--pl, 1000);
+  }
+}
+
+/* ============================================================
+   BG AMBIENT LAYERS
+   ============================================================ */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(800px 600px at 12% 8%, rgba(251, 146, 60, 0.18), transparent 60%),
+    radial-gradient(900px 700px at 88% 22%, rgba(249, 115, 22, 0.1), transparent 60%),
+    radial-gradient(1000px 800px at 50% 110%, rgba(255, 182, 120, 0.06), transparent 60%),
+    #08080c;
+}
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+}
+.bg-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/></svg>");
+}
+/* Aurora: usa gradient radial PRÉ-MISTURADO sem filter:blur — pinta orders de magnitude mais rápido.
+   O blur é simulado pelo próprio gradient suave + opacity baixa. */
+.bg-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    radial-gradient(50vw 40vw at 20% 30%, rgba(234, 88, 12, 0.22), transparent 65%),
+    radial-gradient(45vw 35vw at 80% 10%, rgba(249, 115, 22, 0.16), transparent 65%),
+    radial-gradient(40vw 30vw at 60% 90%, rgba(255, 182, 120, 0.12), transparent 65%);
+  animation: aurora 28s ease-in-out infinite alternate;
+  transform: translateZ(0);
+  will-change: transform;
+}
+@keyframes aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-3vw, 1.5vh, 0) scale(1.04);
+  }
+}
+@media (max-width: 900px) {
+  /* Em mobile, simplifica drasticamente */
+  .bg-aurora {
+    animation: none;
+    opacity: 0.35;
+  }
+  .bg-noise {
+    display: none;
+  }
+}
+@keyframes accentSlide {
+  0% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 300% 0;
+  }
+}
+
+/* ============================================================
+   CURSOR CUSTOM
+   ============================================================ */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+  mix-blend-mode: difference;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out);
+}
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out),
+    border-color 0.25s ease;
+}
+.cursor-ring.is-hover {
+  width: 64px;
+  height: 64px;
+  border-color: #fb923c;
+}
+.cursor-dot.is-hover {
+  width: 0;
+  height: 0;
+}
+@media (max-width: 900px), (hover: none) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* ============================================================
+   STORYTELLING — DASHBOARD MORPH HELPERS
+   ============================================================ */
+.tile {
+  @apply relative rounded-[18px] border border-line bg-surface-1 backdrop-blur-sm overflow-hidden;
+}
+.tile-head {
+  @apply flex items-center justify-between px-4 pt-4 text-[11px] uppercase tracking-[0.18em] text-ink-3;
+}
+.dash-shell {
+  @apply relative rounded-[24px] border border-line bg-bg-1/70 backdrop-blur-md overflow-hidden;
+  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Glassmorphism leve */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .bg-aurora {
+    animation: none;
+  }
+  .accent-text {
+    animation: none;
+  }
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ============================================================
+   PERFORMANCE — containment em seções pesadas
+   ============================================================ */
+section[id] {
+  contain: layout style;
+}
+
+/* Em mobile, simplifica composição */
+@media (max-width: 900px) {
+  /* Desabilita backdrop-filter (caro em mobile) */
+  .glass,
+  .dash-shell,
+  .tile,
+  .card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  /* Tira a animação infinita de accent gradient em mobile */
+  .accent-text {
+    animation: none;
+    background-position: 0 0;
+  }
+}
